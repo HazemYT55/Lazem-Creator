@@ -1,0 +1,1616 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#15171c">
+<title>لازم كريتور — التيشيرت</title>
+<style>
+:root{
+  --bg:#15171c; --panel:#1b1e25; --panel2:#232833; --line:#2c313b;
+  --ink:#eef0f4; --soft:#9aa2b2; --dim:#6b7385;
+  --accent:#e0a13c; --accent-ink:#1d1305;
+  --paper:#fbfaf6; --danger:#d1594f; --ok:#3fae8a;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Segoe UI","SF Arabic","Noto Sans Arabic",Tahoma,system-ui,sans-serif;
+  font-size:15px; overscroll-behavior:none; -webkit-text-size-adjust:100%;
+}
+.app{height:100%; display:grid; grid-template-rows:auto auto minmax(0,1fr) auto auto}
+.top{display:flex; align-items:center; gap:10px; padding:10px 14px;
+  border-bottom:1px solid var(--line); background:var(--panel);
+  padding-top:calc(10px + env(safe-area-inset-top))}
+.brand{display:flex; align-items:center; gap:8px; font-weight:700; white-space:nowrap; min-width:0}
+.mark{width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,var(--accent),#b3762a);
+  box-shadow:0 0 0 1px #0006 inset}
+.brand .ver{font-size:11px;color:var(--dim);font-weight:600;letter-spacing:.6px}
+.actions{margin-inline-start:auto; display:flex; gap:6px}
+button{font:inherit; color:var(--ink); background:var(--panel2); border:1px solid var(--line);
+  border-radius:10px; padding:8px 12px; cursor:pointer}
+button:active{transform:translateY(1px)}
+button.ghost{background:transparent}
+button.primary{background:var(--accent); color:var(--accent-ink); border-color:transparent; font-weight:700}
+button.danger{color:#f0b3ad; border-color:#4a2b28}
+button.wide{width:100%; margin-top:8px}
+.tabs{display:flex; gap:8px; align-items:center; padding:8px 12px;
+  border-bottom:1px solid var(--line); background:var(--bg); overflow-x:auto}
+.tabs::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap; background:transparent; border:1px solid transparent; color:var(--soft);
+  padding:7px 12px; border-radius:9px; font-size:14px}
+.tab.active{background:var(--panel2); color:var(--ink); border-color:var(--line); font-weight:600}
+.spacer{flex:1}
+.chip{white-space:nowrap; font-size:13px; padding:6px 10px; border-radius:8px; background:transparent; color:var(--soft)}
+.chip:hover{color:var(--ink); background:var(--panel2)}
+.stage{display:grid; grid-template-columns:minmax(0,1fr); min-height:0}
+.paper{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:10px; min-height:0}
+canvas{touch-action:none; display:block; border-radius:14px; background:var(--paper);
+  box-shadow:0 10px 30px #0006, 0 0 0 1px #00000012; max-width:100%; max-height:100%}
+.hint{text-align:center; color:var(--dim); font-size:12.5px; pointer-events:none; padding:0 16px; max-width:520px}
+.tools{display:flex; gap:4px; padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line); background:var(--panel); overflow-x:auto}
+.tools::-webkit-scrollbar{display:none}
+.tool{flex:1; min-width:58px; display:flex; flex-direction:column; align-items:center; gap:3px;
+  background:transparent; border:1px solid transparent; color:var(--soft); padding:6px 4px;
+  border-radius:10px; font-size:11.5px}
+.tool svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round}
+.tool.active{background:var(--panel2); color:var(--accent); border-color:var(--line)}
+.status{display:flex; align-items:center; gap:8px; padding:6px 14px 8px; font-size:12px;
+  color:var(--dim); background:var(--bg); min-height:26px}
+.status .sep{opacity:.5}
+
+/* phone: the panel is a bottom sheet */
+.panel{
+  display:block; position:fixed; inset-inline:0; bottom:0; z-index:20; max-height:72vh;
+  overflow-y:auto; background:var(--panel); border-top:1px solid var(--line);
+  border-radius:18px 18px 0 0; padding:8px 16px calc(20px + env(safe-area-inset-bottom));
+  transform:translateY(101%); transition:transform .22s ease; box-shadow:0 -14px 40px #0007;
+}
+.panel.open{transform:translateY(0)}
+.panel::-webkit-scrollbar{width:8px}
+.panel::-webkit-scrollbar-thumb{background:#39404d;border-radius:4px}
+.panel{scrollbar-width:thin;scrollbar-color:#39404d transparent}
+.panel::before{content:""; display:block; width:42px; height:4px; border-radius:3px;
+  background:var(--line); margin:6px auto 10px}
+.panel section{padding:10px 0; border-bottom:1px solid var(--line)}
+.panel section:last-child{border:0}
+.panel h3{font-size:12px; color:var(--dim); font-weight:700; margin:0 0 8px; letter-spacing:.4px}
+.swatches{display:flex; flex-wrap:wrap; gap:8px}
+.swatch{width:27px;height:27px;border-radius:9px;border:2px solid transparent; cursor:pointer; padding:0}
+.swatch.on{border-color:var(--ink)}
+.chips{display:flex; flex-wrap:wrap; gap:6px}
+.build{font-size:13px; padding:6px 11px; border-radius:9px; background:var(--panel2); color:var(--soft)}
+.build.on{background:var(--accent); color:var(--accent-ink); font-weight:700; border-color:transparent}
+.layers{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px}
+.layers li{display:flex; align-items:center; gap:8px; font-size:13.5px; padding:7px;
+  border-radius:9px; color:var(--soft); cursor:pointer}
+.layers li.on{background:var(--panel2); color:var(--ink); font-weight:600}
+.layers li.soon{cursor:default; opacity:.65}
+.layers .tag{margin-inline-start:auto; font-size:11px; color:var(--dim)}
+.row{display:flex; align-items:center; gap:10px; margin-top:10px; font-size:13.5px; color:var(--soft)}
+.row input[type=range]{flex:1; accent-color:var(--accent)}
+.row input[type=text]{flex:1; background:var(--panel2); border:1px solid var(--line);
+  color:var(--ink); border-radius:9px; padding:8px; font:inherit}
+.scrim{position:fixed; inset:0; background:#0008; z-index:19; opacity:0; pointer-events:none;
+  transition:opacity .22s}
+.scrim.on{opacity:1; pointer-events:auto}
+
+@media (min-width:900px){
+  .app{grid-template-rows:auto auto minmax(0,1fr) auto; grid-template-columns:minmax(0,1fr) 310px}
+  .top{grid-column:1/-1}
+  .tabs{grid-column:1/-1}
+  .stage{grid-column:1/-1; grid-template-columns:minmax(0,1fr) 310px}
+  .panel{position:static; transform:none; max-height:none; border-radius:0; padding-bottom:24px;
+    border-top:0; border-inline-start:1px solid var(--line); padding:6px 16px 20px;
+    box-shadow:none; z-index:1; overflow-y:auto; min-height:0}
+  .stage{min-height:0}
+  .panel::before{display:none}
+  .panel.open{transform:none}
+  .scrim{display:none!important}
+  #btn-panel{display:none}
+  .tools{grid-column:1; justify-content:center}
+  .status{grid-column:1}
+}
+
+@media (max-width:899px){
+  .tabs{flex-wrap:wrap}
+  .tabs .spacer{display:none}
+  .tab{flex:1 1 44%}
+  #btn-copy,#btn-preset{flex:1 1 44%}
+  .brand .ver{display:none}
+  .brand{font-size:14.5px}
+  .actions button{padding:8px 10px; font-size:14px}
+  .top{padding:9px 10px; padding-top:calc(9px + env(safe-area-inset-top))}
+}
+
+/* شاشات ضيقة جدًا (320px): نصغّر الهيدر بدل ما يطلع بره الشاشة */
+@media (max-width:360px){
+  .top{gap:6px; padding:8px 8px; padding-top:calc(8px + env(safe-area-inset-top))}
+  .brand{gap:6px; font-size:13px; overflow:hidden}
+  .brand .mark{width:15px;height:15px}
+  .actions{gap:4px}
+  .actions button{padding:7px 7px; font-size:13px}
+  .tab{font-size:13px; padding:6px 8px}
+  .chip{font-size:12px; padding:6px 8px}
+}
+
+.tabgroup{display:flex; gap:6px; align-items:center; flex-wrap:nowrap}
+
+@media (max-width:899px){
+  .tab{font-size:12.5px; padding:6px 9px}
+  .tabgroup{gap:5px}
+}
+
+.panel .note{margin:8px 0 0; font-size:11.5px; line-height:1.5; color:var(--dim)}
+
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <span class="name">لازم كريتور</span>
+      <span class="ver">0.1</span>
+    </div>
+    <div class="actions">
+      <button id="btn-undo" class="ghost" title="تراجع">↶</button>
+      <button id="btn-redo" class="ghost" title="تكرار">↷</button>
+      <button id="btn-panel" class="ghost" aria-label="خيارات">⋯</button>
+      <button id="btn-open" class="ghost">فتح</button>
+      <button id="btn-save" class="primary">حفظ</button>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <span id="tabs" class="tabgroup"></span>
+    <span class="spacer"></span>
+    <button id="btn-copy" class="chip">نسخ من قدام</button>
+    <button id="btn-preset" class="chip">شكل جاهز</button>
+  </nav>
+
+  <main class="stage">
+    <div class="paper" id="paper">
+      <canvas id="c"></canvas>
+      <div class="hint" id="hint">ارسم بإيدك، أو اضغط «شكل جاهز» وعدّل عليه.</div>
+    </div>
+    <div class="scrim" id="scrim"></div>
+    <aside class="panel" id="panel">
+      <section>
+        <h3>القلم</h3>
+        <div class="swatches" id="inks"></div>
+        <label class="row"><span>سُمك</span><input type="range" id="width" min="2" max="18" value="7"></label>
+      </section>
+      <section>
+        <h3>لون القطعة</h3>
+        <div class="swatches" id="shirts"></div>
+      </section>
+      <section>
+        <h3>الجسم</h3>
+        <div class="chips" id="builds"></div>
+      </section>
+      <section>
+        <h3>الحركة</h3>
+        <div class="chips" id="poses"></div>
+        <p class="note">البوز والحركة بيتحفظوا في ملف الشخصية، والرسم بتاعهم لسه.</p>
+      </section>
+      <section>
+        <h3>الطبقات</h3>
+        <ul class="layers" id="layers"></ul>
+      </section>
+      <section>
+        <h3>الشخصية</h3>
+        <label class="row"><span>الاسم</span><input id="char-name" type="text" value="حازم"></label>
+        <button id="btn-export" class="wide">تصدير صورة PNG</button>
+        <button id="btn-clear" class="wide danger">امسح الناحية</button>
+      </section>
+    </aside>
+  </main>
+
+  <nav class="tools" id="tools">
+    <button class="tool active" data-tool="pen"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 9-9-3-3-9 9-1 4z"/><path d="M15 5l3 3"/></svg><span>قلم</span></button>
+    <button class="tool" data-tool="eraser"><svg viewBox="0 0 24 24"><path d="M6 18h12"/><path d="M8 16l-3-3 8-8 6 6-5 5z"/></svg><span>ممحاة</span></button>
+    <button class="tool" data-tool="move"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>تحريك</span></button>
+    <button class="tool" data-tool="points"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="5" height="5"/><rect x="15" y="4" width="5" height="5"/><rect x="4" y="15" width="5" height="5"/><rect x="15" y="15" width="5" height="5"/><path d="M9 6.5h6M6.5 9v6M17.5 9v6M9 17.5h6"/></svg><span>نقاط</span></button>
+    <button class="tool" data-tool="fill"><svg viewBox="0 0 24 24"><path d="M5 12l6-7 7 7-6 7z"/><path d="M18 15c1.5 2 2 3 2 4a2 2 0 1 1-4 0c0-1 .5-2 2-4z"/></svg><span>ملء</span></button>
+  </nav>
+
+  <footer class="status">
+    <span id="status">جاهز</span>
+    <span class="sep">·</span><span id="count">0 خط</span>
+    <span class="sep">·</span><span id="saved">لم يُحفظ بعد</span>
+  </footer>
+</div>
+<script>
+'use strict';
+/* لازم كريتور — محرر سكتش الشخصية، نسخة 0.1
+   ---------------------------------------------------------------
+   كل نقطة [x, y] في وحدات صندوق التيشيرت (0..1)، مش بكسل:
+   x = 0 عند أول التيشيرت، 1 عند آخره، y = 0 عند خط الكتف، 1 عند الذيل.
+   نفس الوحدات دي بتتحوّل لمجسّم في LazemRender، فالشكل المرسوم هنا
+   بيتقرأ هناك من غير إعادة رسم.
+*/
+
+const $ = (s) => document.querySelector(s);
+
+/* ============================ هندسة ============================ */
+
+const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+const mirrorX = (pts, ax = 0.5) => pts.map((p) => [2 * ax - p[0], p[1]]);
+
+function bbox(pts) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of pts) {
+    if (p[0] < x0) x0 = p[0];
+    if (p[1] < y0) y0 = p[1];
+    if (p[0] > x1) x1 = p[0];
+    if (p[1] > y1) y1 = p[1];
+  }
+  return [x0, y0, x1, y1];
+}
+
+function catmullSeg(p0, p1, p2, p3, steps) {
+  const out = [];
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps, t2 = t * t, t3 = t2 * t;
+    out.push([
+      0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+      0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3),
+    ]);
+  }
+  return out;
+}
+
+/* سموث كاتمول-روم بين كل نقطتين، بس مش عبر الزوايا الحادة */
+function pathOf(stroke, steps = 8) {
+  const pts = stroke.points;
+  if (!pts || pts.length < 2) return pts ? pts.map((p) => [p[0], p[1]]) : [];
+  const corners = new Set(stroke.corners || []);
+  if (stroke.closed) corners.add(0);
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    if (corners.has(i) || corners.has(i + 1)) { out.push([a[0], a[1]]); continue; }
+    const p0 = pts[i - 1] || a, p3 = pts[i + 2] || b;
+    out.push([a[0], a[1]]);
+    out.push(...catmullSeg(p0, a, b, p3, steps));
+  }
+  out.push([pts[pts.length - 1][0], pts[pts.length - 1][1]]);
+  return out;
+}
+
+function segDist(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  if (dx === 0 && dy === 0) return dist(p, a);
+  let t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy);
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy));
+}
+
+function simplify(points, tol = 0.004) {
+  if (points.length < 3) return points.map((p) => [p[0], p[1]]);
+  const keep = new Array(points.length).fill(false);
+  keep[0] = keep[points.length - 1] = true;
+  const stack = [[0, points.length - 1]];
+  while (stack.length) {
+    const [first, last] = stack.pop();
+    if (last <= first + 1) continue;
+    let worst = -1, wi = first;
+    for (let i = first + 1; i < last; i++) {
+      const d = segDist(points[i], points[first], points[last]);
+      if (d > worst) { worst = d; wi = i; }
+    }
+    if (worst > tol) { keep[wi] = true; stack.push([first, wi], [wi, last]); }
+  }
+  return points.filter((_, i) => keep[i]).map((p) => [p[0], p[1]]);
+}
+
+function smoothPoints(points, w = 2) {
+  if (points.length < 3 || w < 1) return points.map((p) => [p[0], p[1]]);
+  const out = [];
+  for (let i = 0; i < points.length; i++) {
+    const lo = Math.max(0, i - w), hi = Math.min(points.length - 1, i + w);
+    let sx = 0, sy = 0;
+    for (let j = lo; j <= hi; j++) { sx += points[j][0]; sy += points[j][1]; }
+    out.push([sx / (hi - lo + 1), sy / (hi - lo + 1)]);
+  }
+  out[0] = points[0].slice();
+  out[out.length - 1] = points[points.length - 1].slice();
+  return out;
+}
+
+function pointInPolygon(pt, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+    if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < ((xj - xi) * (pt[1] - yi)) / (yj - yi + 1e-12) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+function shade(hex, amount) {
+  const h = hex.replace('#', '');
+  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+  let r = parseInt(full.slice(0, 2), 16), g = parseInt(full.slice(2, 4), 16), b = parseInt(full.slice(4, 6), 16);
+  if (amount < 0) { const f = 1 + amount; r = Math.round(r * f); g = Math.round(g * f); b = Math.round(b * f); }
+  else { r = Math.round(r + (255 - r) * amount); g = Math.round(g + (255 - g) * amount); b = Math.round(b + (255 - b) * amount); }
+  const c = (v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0');
+  return '#' + c(r) + c(g) + c(b);
+}
+
+/* ============================ الأجسام ============================ */
+
+const BUILDS = {
+  slim:     { shoulder: 0.400, chest: 0.375, waist: 0.330, hips: 0.355, arm: 0.082, neck: 0.052, height_cm: 176 },
+  normal:   { shoulder: 0.460, chest: 0.440, waist: 0.395, hips: 0.415, arm: 0.095, neck: 0.056, height_cm: 172 },
+  muscular: { shoulder: 0.540, chest: 0.500, waist: 0.395, hips: 0.405, arm: 0.116, neck: 0.060, height_cm: 175 },
+  heavy:    { shoulder: 0.500, chest: 0.520, waist: 0.540, hips: 0.530, arm: 0.115, neck: 0.058, height_cm: 170 },
+  tall:     { shoulder: 0.440, chest: 0.420, waist: 0.375, hips: 0.395, arm: 0.090, neck: 0.054, height_cm: 189 },
+  short:    { shoulder: 0.465, chest: 0.445, waist: 0.400, hips: 0.420, arm: 0.096, neck: 0.057, height_cm: 159 },
+};
+const BUILD_ORDER = ['slim', 'normal', 'muscular', 'heavy', 'tall', 'short'];
+const BUILD_LABELS = { slim: 'نحيف', normal: 'عادي', muscular: 'عضل', heavy: 'تخين', tall: 'طويل', short: 'قصير' };
+
+const DEFAULT_PALETTE = {
+  skin: '#d9a680', hair: '#2b2118', shirt: '#4f7f9e', shirt_ink: '#2f556d',
+  pants: '#3c4457', shoe: '#2f2a26', accent: '#e0b45c', mouth: '#a4574e',
+  eye_white: '#fbfaf6', pupil: '#241d18',
+};
+
+const SHOULDER_Y = 0.090;
+const NECK_DIP = { front: 0.062, back: 0.020 };
+const ARMPIT_Y = 0.315;
+const SLEEVE_END_Y = 0.345;
+const WAIST_Y = 0.680;
+const HEM_Y = 0.980;
+
+/* ==================== الشكل الجاهز للتيشيرت ==================== */
+
+function tshirtSide(body, side, palette) {
+  const pal = Object.assign({}, DEFAULT_PALETTE, palette || {});
+  const sh = body.shoulder, ch = body.chest, arm = body.arm, nw = body.neck;
+  const ink = pal.shirt_ink || shade(pal.shirt, -0.45);
+  const dip = NECK_DIP[side] !== undefined ? NECK_DIP[side] : NECK_DIP.front;
+
+  const HS = sh * 0.60;
+  const HC = ch * 0.70;
+  const HW = HC * 0.985;
+  const HH = HC * 1.015;
+  const NW = Math.max(0.085, nw * 1.50);
+  const top = 0.055;
+
+  const neckCurve = (scale, dy) => {
+    const out = [];
+    for (let i = 0; i <= 6; i++) {
+      const t = -1 + (2 * i) / 6;
+      out.push([0.5 + NW * scale * t, top + dy + dip * (1 - t * t)]);
+    }
+    return out;
+  };
+
+  const B = [0.5 + HS, top + 0.014];
+  const C = [0.5 + HS + arm * 0.55, top + 0.078];
+  const D = [0.5 + HS + arm * 1.02, 0.246];
+  const E = [0.5 + HC - arm * 0.03, 0.222];
+  const F = [0.5 + HC, 0.420];
+  const G = [0.5 + HW, 0.680];
+  const H = [0.5 + HH, 0.940];
+  const I = [0.5, 0.952];
+
+  const m = (p) => mirrorX([p])[0];
+  const neck = neckCurve(1, 0);
+  const loop = neck.concat([B, C, D, E, F, G, H, I,
+                             m(H), m(G), m(F), m(E), m(D), m(C), m(B)]);
+  const corners = [0, 6, 7, 9, 10, 13, 15, 18, 19, 21];
+
+  const strokes = [];
+  strokes.push({ points: loop, corners, colour: ink, width: 0.0085, closed: true, role: 'outline', fill: pal.shirt });
+  strokes.push({ points: neckCurve(0.90, 0.021), corners: [0, 6],
+                 colour: shade(ink, 0.16), width: 0.0070, closed: false, role: 'collar' });
+  for (const s of [1, -1]) {
+    strokes.push({ points: [[0.5 + s * (HS + arm * 1.02), 0.232], [0.5 + s * (HC - arm * 0.03), 0.208]],
+                   colour: shade(ink, 0.10), width: 0.0062, closed: false, role: 'hem' });
+    strokes.push({ points: [[0.5 + s * HS, top + 0.020], [0.5 + s * (HS + arm * 0.08), 0.118],
+                            [0.5 + s * (HC - arm * 0.08), 0.216]],
+                   colour: shade(ink, 0.22), width: 0.0050, closed: false, role: 'seam' });
+  }
+  strokes.push({ points: [[H[0] - 0.008, H[1] - 0.026], [0.5, I[1] - 0.026], [m(H)[0] + 0.008, H[1] - 0.026]],
+                 colour: shade(ink, 0.12), width: 0.0062, closed: false, role: 'hem' });
+
+  if (side === 'front') {
+    strokes.push({ points: [[0.5 + HW - 0.040, 0.430], [0.5 + HW - 0.062, 0.560], [0.5 + HW - 0.048, 0.700]],
+                   colour: shade(ink, 0.30), width: 0.0048, closed: false, role: 'fold' });
+    strokes.push({ points: [[0.5 - HW + 0.050, 0.500], [0.5 - HW + 0.070, 0.630], [0.5 - HW + 0.054, 0.780]],
+                   colour: shade(ink, 0.30), width: 0.0048, closed: false, role: 'fold' });
+  } else {
+    strokes.push({ points: [[0.5 - HS + 0.016, 0.190], [0.5, 0.176], [0.5 + HS - 0.016, 0.190]],
+                   colour: shade(ink, 0.20), width: 0.0058, closed: false, role: 'seam' });
+    strokes.push({ points: [[0.5 + HW - 0.055, 0.520], [0.5 + HW - 0.072, 0.660], [0.5 + HW - 0.058, 0.800]],
+                   colour: shade(ink, 0.30), width: 0.0048, closed: false, role: 'fold' });
+  }
+  return { strokes };
+}
+
+/* الخط الخفيف اللي تحته: الجسم، عشان الرسمة تطلع بمقاسها */
+function bodyGuide(body) {
+  const sh = body.shoulder, ch = body.chest, wa = body.waist, hi = body.hips, arm = body.arm, nw = body.neck;
+  const m = (p) => mirrorX([p])[0];
+  const lines = [];
+  lines.push({ kind: 'body', pts: [[0.5 - nw, -0.085], [0.5 - nw * 0.95, SHOULDER_Y], [0.5 + nw * 0.95, SHOULDER_Y], [0.5 + nw, -0.085]] });
+  lines.push({ kind: 'body', pts: [[0.5 - sh / 2 - arm * 0.30, SHOULDER_Y + 0.020], [0.5 - sh / 2, SHOULDER_Y], [0.5 + sh / 2, SHOULDER_Y], [0.5 + sh / 2 + arm * 0.30, SHOULDER_Y + 0.020]] });
+  for (const s of [1, -1]) {
+    lines.push({ kind: 'body', pts: [[0.5 + s * (sh / 2), SHOULDER_Y], [0.5 + s * (sh / 2 + arm * 0.55), 0.200], [0.5 + s * (sh / 2 + arm * 0.80), 0.560], [0.5 + s * (sh / 2 + arm * 0.70), 0.860]] });
+    lines.push({ kind: 'body', pts: [[0.5 + s * (sh / 2 + arm * 0.05), SHOULDER_Y + 0.120], [0.5 + s * (ch / 2 + arm * 0.10), ARMPIT_Y], [0.5 + s * (sh / 2 + arm * 0.25), 0.640], [0.5 + s * (sh / 2 + arm * 0.30), 0.860]] });
+    lines.push({ kind: 'body', pts: [[0.5 + s * (sh / 2 + arm * 0.72), 0.860], [0.5 + s * (sh / 2 + arm * 0.38), 0.900]] });
+  }
+  lines.push({ kind: 'body', pts: [[0.5 - ch / 2, ARMPIT_Y], [0.5 - wa / 2, WAIST_Y], [0.5 - hi / 2, 1.075]] });
+  lines.push({ kind: 'body', pts: [[0.5 + ch / 2, ARMPIT_Y], [0.5 + wa / 2, WAIST_Y], [0.5 + hi / 2, 1.075]] });
+  lines.push({ kind: 'body', pts: [[0.5 - hi / 2, 1.075], [0.5 + hi / 2, 1.075]] });
+  for (const s of [1, -1]) {
+    lines.push({ kind: 'leg', pts: [[0.5 + s * 0.075, 1.075], [0.5 + s * 0.085, 1.480], [0.5 + s * 0.090, 1.560]] });
+  }
+  return lines;
+}
+
+
+/* ==================== الشكل الجاهز للبنطلون ==================== */
+/* صندوق البنطلون: الوسط عند y = 0، والكاحل عند y = 1 */
+function pantsSide(body, side, palette) {
+  const pal = Object.assign({}, DEFAULT_PALETTE, palette || {});
+  const hips = body.hips, waist = body.waist;
+  const ink = pal.pants_ink || shade(pal.pants, -0.42);
+
+  const HW = hips * 0.72;          // نصف عرض الحوض
+  const WA = waist * 0.70;         // نصف عرض الوسط
+  const CROTCH = 0.415;            // نزلة الفرع
+  const KNEE = 0.66;
+  const ANKLE = 0.965;
+  const LEG_OUT_KNEE = HW * 0.86;
+  const LEG_OUT_ANKLE = HW * 0.74;
+  const INNER = 0.055;             // الفتحة بين الرجلين عند الكاحل
+
+  const waistY = 0.030;
+  const R = [
+    [0.5 + WA, waistY],
+    [0.5 + HW, 0.135],
+    [0.5 + HW - 0.004, 0.300],
+    [0.5 + LEG_OUT_KNEE, KNEE],
+    [0.5 + LEG_OUT_ANKLE, ANKLE],
+    [0.5 + INNER, ANKLE],
+    [0.5 + INNER + 0.016, 0.620],
+    [0.5 + INNER + 0.034, 0.500],
+    [0.5 + 0.020, CROTCH + 0.030],
+    [0.5 + 0.016, CROTCH],
+  ];
+  const m = (p) => mirrorX([p])[0];
+  const loop = [[0.5, waistY]].concat(R, R.slice(0, -1).reverse().map(m), [[0.5, waistY]]);
+  const corners = [1, 5, 6, 13, 14];
+
+  const strokes = [];
+  strokes.push({ points: loop, corners, colour: ink, width: 0.0085, closed: true, role: 'outline', fill: pal.pants });
+
+  // حزام الوسط
+  strokes.push({ points: [[0.5 - WA + 0.004, 0.072], [0.5, 0.078], [0.5 + WA - 0.004, 0.072]],
+                 colour: shade(ink, 0.16), width: 0.0070, closed: false, role: 'seam' });
+  // خط الفرع الداخلي لكل رجل
+  for (const s of [1, -1]) {
+    strokes.push({ points: [[0.5 + s * (INNER + 0.048), 0.520], [0.5 + s * (INNER + 0.026), 0.740],
+                            [0.5 + s * (INNER + 0.012), ANKLE - 0.012]],
+                   colour: shade(ink, 0.18), width: 0.0048, closed: false, role: 'seam' });
+    // كسرة عند الركبة
+    strokes.push({ points: [[0.5 + s * (LEG_OUT_KNEE - 0.010), KNEE - 0.010], [0.5 + s * (LEG_OUT_KNEE - 0.045), KNEE + 0.020],
+                            [0.5 + s * (LEG_OUT_KNEE - 0.020), KNEE + 0.055]],
+                   colour: shade(ink, 0.26), width: 0.0045, closed: false, role: 'fold' });
+  }
+  // كسرة عند الكاحل
+  for (const s of [1, -1]) {
+    strokes.push({ points: [[0.5 + s * (LEG_OUT_ANKLE - 0.004), ANKLE - 0.026], [0.5 + s * (INNER + 0.006), ANKLE - 0.022]],
+                   colour: shade(ink, 0.12), width: 0.0058, closed: false, role: 'hem' });
+  }
+
+  if (side === 'front') {
+    // سوستة وسكة
+    strokes.push({ points: [[0.5, 0.070], [0.5, 0.180]], colour: shade(ink, 0.20), width: 0.0052, closed: false, role: 'seam' });
+    // جيوب جانبية
+    for (const s of [1, -1]) {
+      strokes.push({ points: [[0.5 + s * (WA - 0.010), 0.086], [0.5 + s * (WA + 0.014), 0.150],
+                              [0.5 + s * (WA - 0.020), 0.215]],
+                     colour: shade(ink, 0.20), width: 0.0048, closed: false, role: 'detail' });
+    }
+  } else {
+    // جيبين ورا
+    for (const s of [1, -1]) {
+      strokes.push({ points: [[0.5 + s * 0.060, 0.150], [0.5 + s * 0.150, 0.145],
+                              [0.5 + s * 0.150, 0.235], [0.5 + s * 0.060, 0.240]],
+                     colour: shade(ink, 0.20), width: 0.0046, closed: true, role: 'detail' });
+    }
+    strokes.push({ points: [[0.5, 0.080], [0.5, 0.300]], colour: shade(ink, 0.14), width: 0.0050, closed: false, role: 'seam' });
+  }
+  return { strokes };
+}
+
+/* الخط اللي تحت البنطلون: الحوض والرجلين بمقاسات الجسم */
+function pantsGuide(body) {
+  const hips = body.hips, waist = body.waist;
+  const HW = hips * 0.72, WA = waist * 0.70;
+  const lines = [];
+  lines.push({ kind: 'body', pts: [[0.5 - WA - 0.02, 0.030], [0.5 - HW - 0.02, 0.150], [0.5 - HW - 0.012, 0.320],
+                                    [0.5 - HW * 0.72, 0.700], [0.5 - HW * 0.66, 0.985]] });
+  lines.push({ kind: 'body', pts: [[0.5 + WA + 0.02, 0.030], [0.5 + HW + 0.02, 0.150], [0.5 + HW + 0.012, 0.320],
+                                    [0.5 + HW * 0.72, 0.700], [0.5 + HW * 0.66, 0.985]] });
+  lines.push({ kind: 'body', pts: [[0.5 - WA - 0.02, 0.030], [0.5 + WA + 0.02, 0.030]] });
+  for (const s of [1, -1]) {
+    lines.push({ kind: 'leg', pts: [[0.5 + s * 0.030, 0.430], [0.5 + s * 0.034, 0.700], [0.5 + s * 0.036, 0.995]] });
+  }
+  return lines;
+}
+
+/* ==================== الشكل الجاهز للجزم ==================== */
+/* صندوق الجزمة: فتحة الكاحل عند y = 0، والنعل عند y = 1، والكعب عند x = 0 */
+function shoeSide(body, side, palette) {
+  const pal = Object.assign({}, DEFAULT_PALETTE, palette || {});
+  const ink = pal.shoe_ink || shade(pal.shoe, -0.45);
+  const s = { strokes: [] };
+
+  if (side === 'back') {
+    // من فوق: الجزمة من أعلى، المقدمة فوق (y = 0) والكعب تحت (y = 1)
+    const loop = [
+      [0.500, 0.055], [0.660, 0.090], [0.775, 0.190], [0.800, 0.330],
+      [0.760, 0.470], [0.700, 0.590], [0.690, 0.720], [0.660, 0.830],
+      [0.590, 0.880], [0.410, 0.880], [0.340, 0.830], [0.310, 0.720],
+      [0.300, 0.590], [0.240, 0.470], [0.200, 0.330], [0.225, 0.190],
+      [0.340, 0.090],
+    ];
+    s.strokes.push({ points: loop, corners: [], colour: ink, width: 0.0085, closed: true, role: 'outline', fill: pal.shoe });
+    // كاب المقدمة
+    s.strokes.push({ points: [[0.330, 0.150], [0.500, 0.125], [0.670, 0.150]],
+                     colour: shade(ink, 0.22), width: 0.0058, closed: false, role: 'seam' });
+    // اللسان
+    s.strokes.push({ points: [[0.430, 0.190], [0.570, 0.190], [0.560, 0.330], [0.440, 0.330]],
+                     colour: shade(ink, 0.18), width: 0.0052, closed: true, role: 'detail',
+                     fill: shade(pal.shoe, 0.10) });
+    // الشرايط: بتعدي العرض، من الشمال لليمين
+    for (let i = 0; i < 4; i++) {
+      const y = 0.360 + i * 0.075;
+      s.strokes.push({ points: [[0.385, y + 0.020], [0.500, y - 0.012], [0.615, y + 0.020]],
+                       colour: shade(ink, 0.46), width: 0.0062, closed: false, role: 'detail' });
+    }
+    // فتحة الكاحل من فوق: جوه الجزمة عند الكعب
+    s.strokes.push({ points: [[0.400, 0.700], [0.500, 0.680], [0.600, 0.700],
+                              [0.610, 0.780], [0.560, 0.830], [0.440, 0.830], [0.390, 0.780]],
+                     colour: shade(ink, 0.18), width: 0.0056, closed: true, role: 'collar',
+                     fill: shade(pal.shoe, -0.55) });
+    return s;
+  }
+
+  // من الجنب: بروفايل الجزمة، الكعب شمال والمقدمة يمين
+  // الجزمة واقفة على النعل، فبتاخد من نص الصندوق تقريبًا لتحت
+  const loop = [
+    [0.470, 0.372], [0.360, 0.344], [0.240, 0.338], [0.166, 0.346],
+    [0.150, 0.470], [0.136, 0.640], [0.128, 0.800], [0.132, 0.884],
+    [0.500, 0.894], [0.930, 0.880], [0.968, 0.800], [0.930, 0.700],
+    [0.820, 0.640], [0.700, 0.585], [0.600, 0.520], [0.520, 0.440],
+  ];
+  const corners = [0, 3, 7, 8, 9, 10, 15];
+  s.strokes.push({ points: loop, corners, colour: ink, width: 0.0085, closed: true, role: 'outline', fill: pal.shoe });
+
+  // النعل: شريط مقفول على الأرضية، أفتح من الجزمة
+  const sole = [[0.130, 0.882], [0.500, 0.892], [0.932, 0.878], [0.950, 0.930],
+                [0.500, 0.948], [0.126, 0.934]];
+  s.strokes.push({ points: sole, corners: [0, 1, 2, 3, 4, 5],
+                   colour: shade(ink, 0.10), width: 0.0060, closed: true, role: 'hem',
+                   fill: shade(pal.shoe, 0.16) });
+
+  // فتحة الكاحل: قطع ناقص جوه الجزمة، غامق = جوه الجزمة
+  const opening = [[0.196, 0.352], [0.250, 0.330], [0.330, 0.328], [0.400, 0.346],
+                   [0.372, 0.372], [0.300, 0.384], [0.232, 0.376]];
+  s.strokes.push({ points: opening, corners: [], colour: shade(ink, 0.18), width: 0.0056,
+                   closed: true, role: 'collar', fill: shade(pal.shoe, -0.55) });
+
+  // كعب خلفي
+  s.strokes.push({ points: [[0.196, 0.470], [0.214, 0.660], [0.200, 0.870]],
+                   colour: shade(ink, 0.20), width: 0.0050, closed: false, role: 'seam' });
+  // الشرايط، على خط القدم وداخل الجزمة
+  for (const seg of [[[0.548, 0.470], [0.588, 0.532]],
+                     [[0.612, 0.505], [0.652, 0.567]],
+                     [[0.676, 0.540], [0.716, 0.602]],
+                     [[0.740, 0.575], [0.780, 0.637]]]) {
+    s.strokes.push({ points: seg, colour: shade(ink, 0.46), width: 0.0064, closed: false, role: 'detail' });
+  }
+  // كاب المقدمة
+  s.strokes.push({ points: [[0.858, 0.690], [0.888, 0.780], [0.872, 0.876]],
+                   colour: shade(ink, 0.18), width: 0.0052, closed: false, role: 'seam' });
+  return s;
+}
+
+function shoeGuide(body) {
+  // القدم: كعب، مشط، ومقدمة — واطية زي الجزمة
+  return [
+    { kind: 'body', pts: [[0.24, 0.340], [0.17, 0.470], [0.14, 0.700], [0.14, 0.890]] },
+    { kind: 'body', pts: [[0.14, 0.900], [0.52, 0.910], [0.94, 0.895]] },
+    { kind: 'body', pts: [[0.52, 0.450], [0.66, 0.560], [0.84, 0.660], [0.95, 0.790]] },
+  ];
+}
+
+/* ==================== الشكل الجاهز للراس ==================== */
+/* صندوق الراس: فوق الجمجمة عند y = 0، والدقن عند y = 1 */
+function headSide(body, side, palette) {
+  const pal = Object.assign({}, DEFAULT_PALETTE, palette || {});
+  const skinInk = pal.skin_ink || shade(pal.skin, -0.45);
+  const hairInk = shade(pal.hair, -0.25);
+  const s = { strokes: [] };
+
+  const skull = [
+    [0.500, 0.015], [0.700, 0.050], [0.850, 0.180], [0.900, 0.400], [0.860, 0.620],
+    [0.720, 0.820], [0.600, 0.930], [0.500, 0.975], [0.400, 0.930], [0.280, 0.820],
+    [0.140, 0.620], [0.100, 0.400], [0.150, 0.180], [0.300, 0.050],
+  ];
+  s.strokes.push({ points: skull, corners: [], colour: skinInk, width: 0.0085, closed: true, role: 'outline', fill: pal.skin });
+
+  if (side === 'back') {
+    // من ورا: شعر كامل
+    const back = [
+      [0.090, 0.430], [0.110, 0.230], [0.220, 0.080], [0.400, 0.005], [0.600, 0.005],
+      [0.780, 0.080], [0.890, 0.230], [0.910, 0.430], [0.870, 0.640], [0.760, 0.790],
+      [0.620, 0.870], [0.500, 0.890], [0.380, 0.870], [0.240, 0.790], [0.130, 0.640],
+    ];
+    s.strokes.push({ points: back, corners: [], colour: hairInk, width: 0.0085, closed: true, role: 'outline', fill: pal.hair });
+    s.strokes.push({ points: [[0.500, 0.030], [0.505, 0.400], [0.500, 0.860]],
+                     colour: shade(pal.hair, 0.18), width: 0.0050, closed: false, role: 'fold' });
+    return s;
+  }
+
+  // قدام: شعر + وش
+  const hair = [
+    [0.085, 0.355], [0.105, 0.195], [0.220, 0.068], [0.400, 0.000], [0.600, 0.000],
+    [0.780, 0.068], [0.895, 0.195], [0.915, 0.355],
+    [0.780, 0.282], [0.640, 0.232], [0.500, 0.220], [0.360, 0.232], [0.220, 0.282],
+  ];
+  s.strokes.push({ points: hair, corners: [0, 7], colour: hairInk, width: 0.0080, closed: true, role: 'outline', fill: pal.hair });
+
+  // ودان
+  for (const sign of [1, -1]) {
+    s.strokes.push({ points: [[0.5 + sign * 0.368, 0.448], [0.5 + sign * 0.430, 0.470],
+                              [0.5 + sign * 0.434, 0.530], [0.5 + sign * 0.386, 0.554]],
+                     colour: skinInk, width: 0.0058, closed: true, role: 'detail', fill: pal.skin });
+  }
+  // حواجب
+  for (const sign of [1, -1]) {
+    s.strokes.push({ points: [[0.5 + sign * 0.048, 0.372], [0.5 + sign * 0.150, 0.348], [0.5 + sign * 0.242, 0.368]],
+                     colour: shade(hairInk, 0.05), width: 0.0068, closed: false, role: 'detail' });
+  }
+  // عيون: بياض + بؤبؤ + خط الجفن العلوي
+  for (const sign of [1, -1]) {
+    const cx = 0.5 + sign * 0.104;
+    s.strokes.push({ points: [[0.5 + sign * 0.046, 0.446], [0.5 + sign * 0.104, 0.418],
+                              [0.5 + sign * 0.166, 0.442], [0.5 + sign * 0.104, 0.474]],
+                     corners: [0, 2], colour: skinInk, width: 0.0050, closed: true, role: 'detail',
+                     fill: pal.eye_white });
+    const pupil = [];
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      pupil.push([cx + Math.cos(a) * 0.021, 0.444 + Math.sin(a) * 0.021]);
+    }
+    s.strokes.push({ points: pupil, corners: [], colour: shade(pal.pupil, -0.2), width: 0.0030,
+                     closed: true, role: 'detail', fill: pal.pupil });
+    // خط الجفن العلوي، أتخن من باقي العين
+    s.strokes.push({ points: [[0.5 + sign * 0.044, 0.444], [0.5 + sign * 0.104, 0.414],
+                              [0.5 + sign * 0.168, 0.440]],
+                     colour: shade(skinInk, -0.35), width: 0.0068, closed: false, role: 'detail' });
+  }
+  // مناخير: قصبة وبطن المنخير
+  s.strokes.push({ points: [[0.508, 0.462], [0.500, 0.545], [0.488, 0.596],
+                            [0.500, 0.614], [0.518, 0.602]],
+                   colour: skinInk, width: 0.0058, closed: false, role: 'detail' });
+  s.strokes.push({ points: [[0.462, 0.590], [0.472, 0.606], [0.486, 0.600]],
+                   colour: skinInk, width: 0.0050, closed: false, role: 'detail' });
+  // بق: شفة عليا وشفة تحت، والاتنين متلوّنين
+  const lips = [[0.428, 0.728], [0.468, 0.712], [0.500, 0.722], [0.532, 0.712], [0.572, 0.728],
+                [0.532, 0.762], [0.500, 0.770], [0.468, 0.762]];
+  s.strokes.push({ points: lips, corners: [0, 4], colour: shade(pal.mouth, -0.45), width: 0.0052,
+                   closed: true, role: 'detail', fill: pal.mouth });
+  s.strokes.push({ points: [[0.436, 0.730], [0.500, 0.740], [0.564, 0.730]],
+                   colour: shade(pal.mouth, -0.55), width: 0.0044, closed: false, role: 'detail' });
+  return s;
+}
+
+function headGuide(body) {
+  return [
+    { kind: 'body', pts: [[0.5, 0.02], [0.5, 0.96]] },
+    { kind: 'body', pts: [[0.10, 0.45], [0.90, 0.45]] },
+    { kind: 'body', pts: [[0.16, 0.60], [0.84, 0.60]] },
+  ];
+}
+
+/* ============================ الشخصية ============================ */
+
+function uid() {
+  return 'chr_' + Math.random().toString(16).slice(2, 12);
+}
+
+/* الحركات: الملف بيحمل الپوز والحركة، حتى قبل ما الحركات تتعمل.
+   البوز = وصفة زوايا للمفاصل، والحركة = مسار بين بوزين أو أكتر. */
+const POSE_IDS = ['stand', 'greet', 'dance', 'think', 'error'];
+const POSE_LABELS = { stand: 'وقوف', greet: 'تحية', dance: 'رقص', think: 'تفكير', error: 'غلط' };
+
+function newAnimation() {
+  const poses = {};
+  for (const id of POSE_IDS) poses[id] = null;          // null = لسه ما اتعملتش
+  return {
+    pose: 'stand',
+    action: 'idle',
+    poses,
+    actions: {
+      idle: { loop: true, duration_s: 2.0, keys: [] },
+    },
+    rig: { bones: ['hips', 'spine', 'chest', 'neck', 'head', 'shoulder_l', 'shoulder_r',
+                   'elbow_l', 'elbow_r', 'wrist_l', 'wrist_r', 'hip_l', 'hip_r',
+                   'knee_l', 'knee_r', 'ankle_l', 'ankle_r'], version: 1 },
+  };
+}
+
+function ensureAnimation(ch) {
+  if (!ch.animation || typeof ch.animation !== 'object') ch.animation = newAnimation();
+  const a = ch.animation;
+  a.poses = a.poses || {};
+  for (const id of POSE_IDS) if (!(id in a.poses)) a.poses[id] = null;
+  a.actions = a.actions || {};
+  if (!a.actions.idle) a.actions.idle = { loop: true, duration_s: 2.0, keys: [] };
+  if (!a.pose) a.pose = 'stand';
+  if (!a.action) a.action = 'idle';
+  if (!a.rig) a.rig = newAnimation().rig;
+  return a;
+}
+
+function newCharacter(name) {
+  const now = new Date().toISOString().slice(0, 19);
+  return {
+    format: 'lazem-creator/character',
+    version: 1,
+    id: uid(),
+    name: name || 'حازم',
+    created: now,
+    updated: now,
+    build: 'normal',
+    body: Object.assign({}, BUILDS.normal, { build: 'normal' }),
+    palette: Object.assign({}, DEFAULT_PALETTE),
+    hair: { style: 'short', colour: DEFAULT_PALETTE.hair },
+    animation: newAnimation(),
+    garments: { tshirt: { front: { strokes: [] }, back: { strokes: [] } },
+                pants: { front: { strokes: [] }, back: { strokes: [] } },
+                shoes: { front: { strokes: [] }, back: { strokes: [] } },
+                head: { front: { strokes: [] }, back: { strokes: [] } } },
+    meta: { app: 'lazem-creator', side_notes: {} },
+    notes: '',
+  };
+}
+
+function applyPresets(ch, sides) {
+  for (const side of sides) {
+    ch.garments.tshirt[side] = tshirtSide(ch.body, side, ch.palette);
+    ch.meta = ch.meta || {};
+    ch.meta.preset = ch.meta.preset || {};
+    ch.meta.preset[side] = { build: ch.build, edited: false };
+  }
+}
+
+function setBuild(ch, build) {
+  if (!BUILDS[build]) return;
+  ch.build = build;
+  const height = ch.body.height_cm;
+  ch.body = Object.assign({}, BUILDS[build], { build });
+  if (height) ch.body.height_cm = BUILDS[build].height_cm;
+}
+
+/* ============================ الحالة ============================ */
+
+const GARMENTS = [
+  { key: 'tshirt', label: 'تيشيرت', colour: 'shirt', sides: [['front', 'قدام'], ['back', 'ورا']] },
+  { key: 'pants', label: 'بنطلون', colour: 'pants', sides: [['front', 'قدام'], ['back', 'ورا']] },
+  { key: 'shoes', label: 'جزم', colour: 'shoe', sides: [['front', 'من الجنب'], ['back', 'من فوق']] },
+  { key: 'head', label: 'الراس', colour: 'skin', sides: [['front', 'الوش'], ['back', 'من ورا']] },
+];
+const SIDES = [{ key: 'front', label: 'قدام' }, { key: 'back', label: 'ورا' }];
+function sidesOf(garment) {
+  const g = GARMENTS.find((x) => x.key === garment);
+  return g ? g.sides : SIDES.map((s) => [s.key, s.label]);
+}
+
+const state = {
+  ch: null,
+  garment: 'tshirt',
+  side: 'front',
+  tool: 'pen',
+  ink: '#22262f',
+  width: 0.0085,
+  sel: null,          // {stroke, index}
+  drag: null,
+  live: null,
+  size: 0,
+  box: { x: 0, y: 0, s: 1 },
+  undo: [],
+  redo: [],
+  saved: false,
+};
+
+const INK_SWATCHES = ['#22262f', '#ffffff', '#c14b3f', '#e0a13c', '#3fae8a', '#4f7f9e', '#8b5cf6', '#d97ba6', '#8a5a2b', '#5b6472'];
+const SHIRT_SWATCHES = ['#4f7f9e', '#d8d3c8', '#22262f', '#8f3f3f', '#3f6b4a', '#c9762f', '#7a6f9e', '#e8dcc0'];
+const PANTS_SWATCHES = ['#3c4457', '#22262f', '#5b6472', '#8a6b4a', '#d8d3c8', '#3f6b4a', '#6b5a7a', '#8f3f3f'];
+const SHOE_SWATCHES = ['#2f2a26', '#f0ede6', '#8f3f3f', '#4f7f9e', '#3f6b4a', '#c9762f', '#d8d3c8', '#22262f'];
+const SKIN_SWATCHES = ['#d9a680', '#b97d55', '#8d5a3b', '#f0c9a8', '#e8b98f', '#6f4530', '#2b2118', '#d8d3c8'];
+
+const HINTS = {
+  pen: 'ارسم بإيدك. لو رجعت لنقطة البداية الشكل يتقفل ويتلوّن.',
+  eraser: 'اضغط على أي خط تشيله.',
+  move: 'اسحب أي خط كامل.',
+  points: 'اضغط على خط تظهر نقاطه. اسحب النقطة تحرّكها، واضغط عليها مرتين تشيلها.',
+  fill: 'اضغط جوه شكل مقفول يمتلي باللون الحالي.',
+};
+
+const canvas = $('#c');
+const ctx = canvas.getContext('2d');
+
+function side() { return state.ch.garments[state.garment][state.side]; }
+function sideLabel() {
+  const pair = sidesOf(state.garment).find((s) => s[0] === state.side);
+  return pair ? pair[1] : '';
+}
+function garmentLabel() { const g = GARMENTS.find((x) => x.key === state.garment); return g ? g.label : ''; }
+function presetKey() { return state.garment + '/' + state.side; }
+function makeSide(garment, side, ch) {
+  if (garment === 'pants') return pantsSide(ch.body, side, ch.palette);
+  if (garment === 'shoes') return shoeSide(ch.body, side, ch.palette);
+  if (garment === 'head') return headSide(ch.body, side, ch.palette);
+  return tshirtSide(ch.body, side, ch.palette);
+}
+
+function buildPoses() {
+  const el = $('#poses');
+  if (!el) return;
+  el.innerHTML = '';
+  const a = ensureAnimation(state.ch);
+  for (const id of POSE_IDS) {
+    const b = document.createElement('button');
+    b.className = 'build' + (a.pose === id ? ' on' : '');
+    b.textContent = POSE_LABELS[id];
+    b.title = a.poses[id] ? 'البوز متعرّف' : 'البوز لسه ما اتعملش';
+    b.onclick = () => {
+      a.pose = id;
+      a.action = id === 'stand' ? 'idle' : id;
+      if (!a.actions[a.action]) a.actions[a.action] = { loop: id === 'dance', duration_s: 1.5, keys: [] };
+      buildPoses();
+      markDirty();
+      setStatus('البوز «' + POSE_LABELS[id] + '» اتحفظ في الملف — الرسم بتاعه لسه');
+    };
+    el.appendChild(b);
+  }
+}
+
+function buildColourRow() {
+  const g = GARMENTS.find((x) => x.key === state.garment) || GARMENTS[0];
+  const ch = state.ch;
+  const key = g.colour;
+  const inkKey = key + '_ink';
+  const list = key === 'pants' ? PANTS_SWATCHES : key === 'shoe' ? SHOE_SWATCHES
+    : key === 'skin' ? SKIN_SWATCHES : SHIRT_SWATCHES;
+  const pick = (c) => {
+    pushUndo();
+    ch.palette[key] = c;
+    ch.palette[inkKey] = shade(c, -0.44);
+    for (const s of ['front', 'back']) {
+      const meta = (ch.meta.preset || {})[state.garment + '/' + s];
+      if (meta && !meta.edited) {
+        ch.garments[state.garment][s] = makeSide(state.garment, s, ch);
+      } else {
+        for (const st of ch.garments[state.garment][s].strokes) {
+          if (st.role === 'outline') { st.fill = c; st.colour = ch.palette[inkKey]; }
+        }
+      }
+    }
+    buildSwatches($('#shirts'), list, c, pick);
+    draw(); markDirty();
+  };
+  buildSwatches($('#shirts'), list, ch.palette[key], pick);
+}
+
+/* ============================ الرسم ============================ */
+
+function layout() {
+  const paper = $('#paper');
+  const hint = $('#hint');
+  const gutter = 24;
+  const hintH = (hint ? hint.offsetHeight : 0) + 8;
+  const avail = Math.min(paper.clientWidth - gutter, paper.clientHeight - gutter - hintH);
+  const size = Math.max(200, Math.floor(avail));
+  const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  canvas.style.width = size + 'px';
+  canvas.style.height = size + 'px';
+  canvas.width = Math.round(size * dpr);
+  canvas.height = Math.round(size * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const pad = Math.round(size * 0.07);
+  state.size = size;
+  state.box = { x: pad, y: pad, s: size - pad * 2 };
+  draw();
+}
+
+const toPx = (p) => [state.box.x + p[0] * state.box.s, state.box.y + p[1] * state.box.s];
+const toBox = (px, py) => [(px - state.box.x) / state.box.s, (py - state.box.y) / state.box.s];
+
+function drawStroke(st, dim) {
+  const path = pathOf(st);
+  if (path.length < 2) return;
+  ctx.save();
+  ctx.beginPath();
+  const first = toPx(path[0]);
+  ctx.moveTo(first[0], first[1]);
+  for (let i = 1; i < path.length; i++) { const p = toPx(path[i]); ctx.lineTo(p[0], p[1]); }
+  if (st.closed) ctx.closePath();
+  if (st.fill && st.closed) { ctx.fillStyle = st.fill; ctx.fill(); }
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = Math.max(1.4, st.width * state.box.s);
+  ctx.strokeStyle = st.colour;
+  ctx.globalAlpha = dim ? 0.55 : 1;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawHandles(st) {
+  for (let i = 0; i < st.points.length; i++) {
+    const p = toPx(st.points[i]);
+    const on = state.sel && state.sel.index === i;
+    ctx.beginPath();
+    ctx.rect(p[0] - (on ? 6 : 4.5), p[1] - (on ? 6 : 4.5), on ? 12 : 9, on ? 12 : 9);
+    ctx.fillStyle = on ? '#e0a13c' : '#ffffff';
+    ctx.strokeStyle = '#22262f';
+    ctx.lineWidth = 1.6;
+    ctx.fill();
+    ctx.stroke();
+  }
+}
+
+function draw() {
+  const size = state.size;
+  if (!size) return;
+  ctx.clearRect(0, 0, size, size);
+  ctx.fillStyle = '#fbfaf6';
+  ctx.fillRect(0, 0, size, size);
+
+  // إطار صندوق التيشيرت
+  ctx.save();
+  ctx.setLineDash([5, 5]);
+  ctx.strokeStyle = '#e4e7ee';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(state.box.x, state.box.y, state.box.s, state.box.s);
+  ctx.restore();
+
+  // دليل الجسم
+  ctx.save();
+  ctx.strokeStyle = '#dfe3ea';
+  ctx.lineWidth = 1.4;
+  const guide = state.garment === 'pants' ? pantsGuide(state.ch.body)
+    : state.garment === 'shoes' ? shoeGuide(state.ch.body)
+    : state.garment === 'head' ? headGuide(state.ch.body) : bodyGuide(state.ch.body);
+  for (const line of guide) {
+    ctx.beginPath();
+    const p0 = toPx(line.pts[0]);
+    ctx.moveTo(p0[0], p0[1]);
+    for (let i = 1; i < line.pts.length; i++) { const p = toPx(line.pts[i]); ctx.lineTo(p[0], p[1]); }
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  for (const st of side().strokes) drawStroke(st);
+  if (state.live) drawStroke(state.live, true);
+  if (state.sel) drawHandles(state.sel.stroke);
+
+  // اسم الناحية
+  ctx.save();
+  ctx.fillStyle = '#b3b9c6';
+  ctx.font = '600 12px "Segoe UI", Tahoma, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText(sideLabel(), size - 12, 18);
+  ctx.restore();
+}
+
+/* ============================ التراجع ============================ */
+
+function snapshot() {
+  return JSON.stringify({ garments: state.ch.garments, meta: state.ch.meta, body: state.ch.body,
+                          build: state.ch.build, palette: state.ch.palette });
+}
+
+function pushUndo() {
+  state.undo.push(snapshot());
+  if (state.undo.length > 60) state.undo.shift();
+  state.redo.length = 0;
+}
+
+function restore(json) {
+  const d = JSON.parse(json);
+  state.ch.garments = d.garments || d;          // توافق مع اللقطات القديمة
+  if (!state.ch.garments.pants) state.ch.garments.pants = { front: { strokes: [] }, back: { strokes: [] } };
+  state.ch.meta = d.meta;
+  state.ch.body = d.body;
+  state.ch.build = d.build;
+  state.ch.palette = d.palette;
+  state.sel = null;
+  draw();
+  refreshCounts();
+  markDirty();
+}
+
+function undo() { if (!state.undo.length) return; state.redo.push(snapshot()); restore(state.undo.pop()); }
+function redo() { if (!state.redo.length) return; state.undo.push(snapshot()); restore(state.redo.pop()); }
+
+/* ============================ الحفظ ============================ */
+
+function markDirty() {
+  state.saved = false;
+  $('#saved').textContent = 'فيه تغييرات مش محفوظة';
+  $('#saved').style.color = '#e0a13c';
+  localStorage.setItem('lazem-creator.autosave', JSON.stringify(state.ch));
+  clearTimeout(markDirty._t);
+  markDirty._t = setTimeout(() => { if (!state.saved) $('#saved').textContent = 'محفوظ تلقائي'; }, 1200);
+}
+
+function refreshCounts() {
+  const n = side().strokes.length;
+  $('#count').textContent = n + ' خط';
+}
+
+function setStatus(text) { $('#status').textContent = text; }
+
+/* ============================ الأدوات ============================ */
+
+function hitStroke(pt, tolPx = 12) {
+  const tol = tolPx / state.box.s;
+  let best = null, bestD = tol;
+  for (const st of side().strokes) {
+    const path = pathOf(st);
+    for (let i = 0; i < path.length - 1; i++) {
+      const d = segDist(pt, path[i], path[i + 1]);
+      if (d < bestD) { bestD = d; best = st; }
+    }
+    if (st.closed) {
+      const d = segDist(pt, path[path.length - 1], path[0]);
+      if (d < bestD) { bestD = d; best = st; }
+    }
+  }
+  return best;
+}
+
+function hitHandle(pt, tolPx = 12) {
+  if (!state.sel) return -1;
+  const tol = tolPx / state.box.s;
+  let best = -1, bestD = tol;
+  state.sel.stroke.points.forEach((p, i) => {
+    const d = dist(pt, p);
+    if (d < bestD) { bestD = d; best = i; }
+  });
+  return best;
+}
+
+function nearestSegIndex(st, pt) {
+  const path = st.points;
+  let best = 0, bestD = Infinity;
+  for (let i = 0; i < path.length - 1; i++) {
+    const d = segDist(pt, path[i], path[i + 1]);
+    if (d < bestD) { bestD = d; best = i; }
+  }
+  return best;
+}
+
+function pointerPt(e) {
+  const r = canvas.getBoundingClientRect();
+  return toBox(e.clientX - r.left, e.clientY - r.top);
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (!state.ch) return;
+  canvas.setPointerCapture(e.pointerId);
+  const pt = pointerPt(e);
+
+  if (state.tool === 'pen') {
+    pushUndo();
+    state.live = { points: [pt], colour: state.ink, width: state.width, closed: false, role: 'detail', corners: [] };
+    state.sel = null;
+    draw();
+    return;
+  }
+
+  if (state.tool === 'eraser') {
+    const hit = hitStroke(pt);
+    if (hit) {
+      pushUndo();
+      const arr = side().strokes;
+      arr.splice(arr.indexOf(hit), 1);
+      state.sel = null;
+      draw(); refreshCounts(); markDirty();
+      setStatus('شلت خط');
+    }
+    return;
+  }
+
+  if (state.tool === 'move') {
+    const hit = hitStroke(pt);
+    if (hit) {
+      pushUndo();
+      state.drag = { stroke: hit, last: pt, kind: 'move' };
+      state.sel = { stroke: hit, index: -1 };
+      draw();
+    } else { state.sel = null; draw(); }
+    return;
+  }
+
+  if (state.tool === 'points') {
+    const h = hitHandle(pt);
+    if (h >= 0) {
+      state.sel.index = h;
+      state.drag = { stroke: state.sel.stroke, kind: 'point', index: h };
+      pushUndo();
+      draw();
+      return;
+    }
+    const hit = hitStroke(pt);
+    if (hit) {
+      state.sel = { stroke: hit, index: -1 };
+      state.drag = null;
+      draw();
+      setStatus('النقاط ظاهرة — اسحب أي نقطة');
+    } else { state.sel = null; draw(); }
+    return;
+  }
+
+  if (state.tool === 'fill') {
+    const arr = side().strokes;
+    for (let i = arr.length - 1; i >= 0; i--) {
+      const st = arr[i];
+      if (!st.closed) continue;
+      if (pointInPolygon(pt, pathOf(st))) {
+        pushUndo();
+        st.fill = state.ink;
+        draw(); markDirty();
+        setStatus('اتملّى باللون');
+        return;
+      }
+    }
+    setStatus('مفيش شكل مقفول هنا — اقفل الخط الأول');
+  }
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  if (!state.ch) return;
+  const pt = pointerPt(e);
+
+  if (state.live) {
+    const last = state.live.points[state.live.points.length - 1];
+    if (dist(last, pt) > 0.002) { state.live.points.push(pt); draw(); }
+    return;
+  }
+
+  if (state.drag) {
+    if (state.drag.kind === 'move') {
+      const dx = pt[0] - state.drag.last[0], dy = pt[1] - state.drag.last[1];
+      state.drag.stroke.points = state.drag.stroke.points.map((p) => [p[0] + dx, p[1] + dy]);
+      state.drag.last = pt;
+    } else {
+      state.drag.stroke.points[state.drag.index] = pt;
+    }
+    draw();
+  }
+});
+
+function endPointer() {
+  if (state.live) {
+    const raw = state.live.points;
+    if (raw.length > 2) {
+      let pts = smoothPoints(raw, 2);
+      pts = simplify(pts, 0.0035);
+      const st = { points: pts, colour: state.live.colour, width: state.live.width, closed: false, role: 'detail', corners: [] };
+      // لو رجع لنقطة البداية، اقفل الشكل
+      const bb = bbox(pts);
+      const bigEnough = (bb[2] - bb[0]) > 0.08 && (bb[3] - bb[1]) > 0.08;
+      if (pts.length > 3 && bigEnough && dist(pts[0], pts[pts.length - 1]) < 0.035) {
+        st.closed = true;
+        st.role = 'outline';
+      }
+      side().strokes.push(st);
+      state.ch.meta = state.ch.meta || {};
+      state.ch.meta.preset = state.ch.meta.preset || {};
+      if (state.ch.meta.preset[presetKey()]) state.ch.meta.preset[presetKey()].edited = true;
+      refreshCounts();
+      markDirty();
+    }
+    state.live = null;
+    draw();
+  }
+  if (state.drag) {
+    state.drag = null;
+    refreshCounts();
+    markDirty();
+  }
+}
+
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('pointerleave', () => { if (state.live) endPointer(); });
+
+/* ضغطة مزدوجة على نقطة تشيلها، وعلى خط تضيف نقطة */
+canvas.addEventListener('dblclick', (e) => {
+  if (state.tool !== 'points' || !state.sel) return;
+  const pt = pointerPt(e);
+  const h = hitHandle(pt, 14);
+  const st = state.sel.stroke;
+  if (h >= 0) {
+    if (st.points.length <= 3) { setStatus('الخط محتاج ٣ نقاط على الأقل'); return; }
+    pushUndo();
+    st.points.splice(h, 1);
+    st.corners = (st.corners || []).filter((c) => c !== h).map((c) => (c > h ? c - 1 : c));
+    state.sel = null;
+    draw(); markDirty();
+    setStatus('شلت النقطة');
+    return;
+  }
+  if (hitStroke(pt) === st) {
+    pushUndo();
+    const i = nearestSegIndex(st, pt);
+    st.points.splice(i + 1, 0, pt);
+    st.corners = (st.corners || []).map((c) => (c > i ? c + 1 : c));
+    state.sel = { stroke: st, index: i + 1 };
+    draw(); markDirty();
+    setStatus('زوّدت نقطة');
+  }
+});
+
+/* ============================ الواجهة ============================ */
+
+function buildSwatches(el, list, current, onPick) {
+  el.innerHTML = '';
+  for (const c of list) {
+    const b = document.createElement('button');
+    b.className = 'swatch' + (c.toLowerCase() === String(current).toLowerCase() ? ' on' : '');
+    b.style.background = c;
+    b.title = c;
+    b.onclick = () => { onPick(c); buildSwatches(el, list, c, onPick); };
+    el.appendChild(b);
+  }
+}
+
+function buildChips() {
+  const el = $('#builds');
+  el.innerHTML = '';
+  for (const key of BUILD_ORDER) {
+    const b = document.createElement('button');
+    b.className = 'build' + (state.ch.build === key ? ' on' : '');
+    b.textContent = BUILD_LABELS[key];
+    b.onclick = () => {
+      pushUndo();
+      setBuild(state.ch, key);
+      const preset = (state.ch.meta.preset || {})[presetKey()];
+      if (preset && !preset.edited) {
+        state.ch.garments[state.garment][state.side] = makeSide(state.garment, state.side, state.ch);
+      }
+      buildChips();
+      draw(); markDirty();
+      setStatus('الجسم: ' + BUILD_LABELS[key] + (preset && !preset.edited ? ' — التيشيرت اتظبط عليه' : ' — الدليل اتغيّر، والشكل اللي رسمته زي ما هو'));
+    };
+    el.appendChild(b);
+  }
+}
+
+function buildTabs() {
+  const el = $('#tabs');
+  el.innerHTML = '';
+  for (const g of GARMENTS) {
+    for (const [sk, slabel] of g.sides) {
+      const b = document.createElement('button');
+      b.className = 'tab' + (g.key === state.garment && sk === state.side ? ' active' : '');
+      b.textContent = g.label + ' ' + slabel;
+      b.dataset.garment = g.key;
+      b.dataset.side = sk;
+      b.onclick = () => setView(g.key, sk);
+      el.appendChild(b);
+    }
+  }
+}
+
+function buildLayers() {
+  const el = $('#layers');
+  el.innerHTML = '';
+  const rows = [];
+  for (const g of GARMENTS) {
+    for (const [sk, slabel] of g.sides) rows.push({ garment: g.key, side: sk, label: g.label + ' — ' + slabel });
+  }
+
+  for (const row of rows) {
+    const li = document.createElement('li');
+    li.textContent = row.label;
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = row.tag || '';
+    li.appendChild(tag);
+    if (row.side) {
+      if (row.garment === state.garment && row.side === state.side) li.classList.add('on');
+      li.onclick = () => setView(row.garment, row.side);
+    } else {
+      li.classList.add('soon');
+    }
+    el.appendChild(li);
+  }
+}
+
+function setView(garment, s) {
+  state.garment = garment;
+  state.side = s;
+  state.sel = null;
+  buildTabs();
+  buildLayers();
+  buildColourRow();
+  refreshCounts();
+  layout();
+  const g = GARMENTS.find((x) => x.key === garment);
+  setStatus('بتشتغل على: ' + (g ? g.label : '') + ' ' + sideLabel());
+}
+
+function setSide(s) { setView(state.garment, s); }
+
+function setTool(t) {
+  state.tool = t;
+  state.sel = null;
+  state.live = null;
+  document.querySelectorAll('.tool').forEach((b) => b.classList.toggle('active', b.dataset.tool === t));
+  $('#hint').textContent = HINTS[t];
+  draw();
+}
+
+/* أحداث الواجهة */
+document.querySelectorAll('.tab').forEach((t) => (t.onclick = () => setSide(t.dataset.side)));
+document.querySelectorAll('.tool').forEach((b) => (b.onclick = () => setTool(b.dataset.tool)));
+
+$('#btn-undo').onclick = undo;
+$('#btn-redo').onclick = redo;
+$('#btn-panel').onclick = () => { $('#panel').classList.toggle('open'); $('#scrim').classList.toggle('on'); };
+$('#scrim').onclick = () => { $('#panel').classList.remove('open'); $('#scrim').classList.remove('on'); };
+
+$('#width').oninput = (e) => { state.width = (Number(e.target.value) / 1000) * 1.0; };
+
+$('#btn-preset').onclick = () => {
+  const cur = side();
+  if (cur.strokes.length && !confirm('فيه رسم في الناحية دي. أستبدله بالشكل الجاهز؟')) return;
+  pushUndo();
+  state.ch.garments[state.garment][state.side] = makeSide(state.garment, state.side, state.ch);
+  state.ch.meta = state.ch.meta || {};
+  state.ch.meta.preset = state.ch.meta.preset || {};
+  state.ch.meta.preset[presetKey()] = { build: state.ch.build, edited: false };
+  state.sel = null;
+  draw(); refreshCounts(); markDirty();
+  setStatus('الشكل الجاهز نزل على الناحية — عدّل فيه أو امسحه وارسم من الأول');
+};
+
+$('#btn-copy').onclick = () => {
+  if (state.side === 'back') { setStatus('انت بالفعل على الورا'); return; }
+  const front = state.ch.garments[state.garment].front;
+  if (!front.strokes.length) { setStatus('مفيش حاجة في القدام تتنقل'); return; }
+  pushUndo();
+  const copy = JSON.parse(JSON.stringify(front));
+  copy.strokes = copy.strokes.map((st) => ({ ...st, points: mirrorX(st.points), corners: (st.corners || []).slice() }));
+  state.ch.garments[state.garment].back = copy;
+  setSide('back');
+  markDirty();
+  setStatus('الورا اتنقل من القدام معكوس');
+};
+
+$('#btn-clear').onclick = () => {
+  if (!side().strokes.length) return;
+  if (!confirm('أمسح كل الرسم اللي في الناحية دي؟')) return;
+  pushUndo();
+  state.ch.garments[state.garment][state.side] = { strokes: [] };
+  state.sel = null;
+  draw(); refreshCounts(); markDirty();
+};
+
+$('#char-name').oninput = (e) => { state.ch.name = e.target.value || 'حازم'; markDirty(); };
+
+/* الحفظ والفتح */
+function safeName(name) {
+  const base = String(name || 'character').trim().replace(/[\\/:*?"<>|]+/g, '');
+  // اسم لاتيني بس في اسم الملف، والاسم العربي بيفضل جوه الملف نفسه
+  return /^[\x20-\x7e]+$/.test(base) && base ? base : 'character';
+}
+
+function download(name, data, type) {
+  const blob = new Blob([data], { type: type || 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
+}
+
+$('#btn-save').onclick = () => {
+  state.ch.updated = new Date().toISOString().slice(0, 19);
+  download(safeName(state.ch.name) + '.lzc.json', JSON.stringify(state.ch, null, 1));
+  state.saved = true;
+  $('#saved').textContent = 'اتحفظ على الجهاز';
+  $('#saved').style.color = '#3fae8a';
+  setStatus('الملف نزل — ده اللي LazemRender بيقراه');
+};
+
+$('#btn-open').onclick = () => $('#file').click();
+$('#file').onchange = (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (d.format !== 'lazem-creator/character') throw new Error('مش ملف شخصية');
+      state.ch = d;
+      ensureAnimation(state.ch);
+      state.ch.meta = state.ch.meta || {};
+      state.undo.length = 0; state.redo.length = 0;
+      state.sel = null;
+      $('#char-name').value = state.ch.name || 'حازم';
+      setSide('front'); buildChips(); layout();
+      setStatus('فتحت ' + (state.ch.name || 'الشخصية'));
+    } catch (err) {
+      setStatus('الملف مش مقروء: ' + err.message);
+    }
+  };
+  r.readAsText(f);
+  e.target.value = '';
+};
+
+/* تصدير صورة: صفحة فيها قدام وورا */
+$('#btn-export').onclick = () => {
+  const W = 1240, H = 1754;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#f7f6f2'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#1a1e26';
+  g.textAlign = 'center';
+  g.font = '700 46px "Segoe UI", Tahoma, sans-serif';
+  g.fillText('لازم كريتور', W / 2, 84);
+  g.fillStyle = '#6c7486';
+  g.font = '400 24px "Segoe UI", Tahoma, sans-serif';
+  g.fillText((GARMENTS.find((x) => x.key === state.garment) || GARMENTS[0]).label + ' من قدام ومن ورا', W / 2, 126);
+
+  const size = 420, gap = 90, top = 200;
+  const left = (W - (size * 2 + gap)) / 2;
+  const doc0 = state.ch.garments[state.garment];
+  [['front', 'قدام'], ['back', 'ورا']].forEach(([key, label], i) => {
+    const x = left + i * (size + gap);
+    g.fillStyle = '#fff';
+    g.strokeStyle = '#e1e5ec';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.roundRect(x - 34, top - 34, size + 68, size + 68 + 46, 16);
+    g.fill(); g.stroke();
+    // ارسم الشكل
+    const bx = x, by = top, bs = size;
+    g.save();
+    g.strokeStyle = '#dfe3ea'; g.lineWidth = 2;
+    const guide = state.garment === 'pants' ? pantsGuide(state.ch.body)
+    : state.garment === 'shoes' ? shoeGuide(state.ch.body)
+    : state.garment === 'head' ? headGuide(state.ch.body) : bodyGuide(state.ch.body);
+  for (const line of guide) {
+      g.beginPath();
+      g.moveTo(bx + line.pts[0][0] * bs, by + line.pts[0][1] * bs);
+      for (let j = 1; j < line.pts.length; j++) g.lineTo(bx + line.pts[j][0] * bs, by + line.pts[j][1] * bs);
+      g.stroke();
+    }
+    for (const st of doc0[key].strokes) {
+      const path = pathOf(st);
+      if (path.length < 2) continue;
+      g.beginPath();
+      g.moveTo(bx + path[0][0] * bs, by + path[0][1] * bs);
+      for (let j = 1; j < path.length; j++) g.lineTo(bx + path[j][0] * bs, by + path[j][1] * bs);
+      if (st.closed) g.closePath();
+      if (st.fill && st.closed) { g.fillStyle = st.fill; g.fill(); }
+      g.strokeStyle = st.colour;
+      g.lineWidth = Math.max(2, st.width * bs);
+      g.lineJoin = 'round'; g.lineCap = 'round';
+      g.stroke();
+    }
+    g.restore();
+    g.fillStyle = '#1a1e26';
+    g.font = '700 26px "Segoe UI", Tahoma, sans-serif';
+    g.fillText(label, x + size / 2, top + size + 46);
+  });
+
+  g.fillStyle = '#6c7486';
+  g.font = '400 20px "Segoe UI", Tahoma, sans-serif';
+  g.fillText('لازم كريتور ٠.١ — ' + (state.ch.name || '') + ' — ' + (BUILD_LABELS[state.ch.build] || ''),
+             W / 2, H - 70);
+  const url = cv.toDataURL('image/png');
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = safeName(state.ch.name) + '.png';
+  a.click();
+  setStatus('الصورة نزلت');
+};
+
+/* اختصارات */
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); $('#btn-save').click(); return; }
+  const map = { '1': 'pen', '2': 'eraser', '3': 'move', '4': 'points', '5': 'fill' };
+  if (map[e.key]) setTool(map[e.key]);
+  if (e.key === 'Tab') { e.preventDefault(); setSide(state.side === 'front' ? 'back' : 'front'); }
+});
+
+window.addEventListener('resize', () => { if (state.ch) layout(); });
+window.addEventListener('orientationchange', () => setTimeout(() => state.ch && layout(), 250));
+
+/* ============================ البداية ============================ */
+
+function boot() {
+  let ch = null;
+  try {
+    const raw = localStorage.getItem('lazem-creator.autosave');
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d && d.format === 'lazem-creator/character') { ch = d; ensureAnimation(ch); }
+    }
+  } catch (err) { /* تجاهل */ }
+
+  if (!ch) {
+    ch = newCharacter('حازم');
+    ch.garments.pants = { front: { strokes: [] }, back: { strokes: [] } };
+    ch.garments.shoes = { front: { strokes: [] }, back: { strokes: [] } };
+    ch.garments.head = { front: { strokes: [] }, back: { strokes: [] } };
+    applyPresets(ch, ['front']);
+    ch.garments.pants.front = pantsSide(ch.body, 'front', ch.palette);
+    ch.meta.preset['pants/front'] = { build: ch.build, edited: false };
+    ch.garments.shoes.front = shoeSide(ch.body, 'front', ch.palette);
+    ch.meta.preset['shoes/front'] = { build: ch.build, edited: false };
+    ch.garments.head.front = headSide(ch.body, 'front', ch.palette);
+    ch.meta.preset['head/front'] = { build: ch.build, edited: false };
+  }
+  if (!ch.garments.pants) ch.garments.pants = { front: { strokes: [] }, back: { strokes: [] } };
+  if (!ch.garments.shoes) ch.garments.shoes = { front: { strokes: [] }, back: { strokes: [] } };
+  if (!ch.garments.head) ch.garments.head = { front: { strokes: [] }, back: { strokes: [] } };
+  ch.meta = ch.meta || {};
+  ch.meta.preset = ch.meta.preset || {};
+  ensureAnimation(ch);
+  state.ch = ch;
+  $('#char-name').value = ch.name || 'حازم';
+
+  buildSwatches($('#inks'), INK_SWATCHES, state.ink, (c) => { state.ink = c; });
+  buildColourRow();
+  buildChips();
+  buildPoses();
+  buildTabs();
+  buildLayers();
+  state.width = Number($('#width').value) / 1000;
+  setTool('pen');
+  layout();
+  refreshCounts();
+  $('#saved').textContent = ch.meta && ch.meta.restored ? 'رجّعت آخر شغل' : 'لم يُحفظ بعد';
+}
+
+/* مقبض للتجربة الآلية (tools/node/drive.js) — مش بيأثر على الاستخدام */
+window.__lazemCreator = { state, tshirtSide, pantsSide, shoeSide, headSide, bodyGuide, pantsGuide, shoeGuide, headGuide,
+                          pathOf, BUILDS, DEFAULT_PALETTE, POSE_IDS };
+
+boot();
+/* أول رسم بعد ما الخطوط والقياسات تستقر، عشان الكانفس ياخد أكبر مقاس صح */
+requestAnimationFrame(() => { if (state.ch) layout(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (state.ch) layout(); });
+window.addEventListener('load', () => { if (state.ch) layout(); });
+
+</script>
+</body>
+</html>
